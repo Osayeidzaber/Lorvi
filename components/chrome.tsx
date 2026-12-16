@@ -26,20 +26,34 @@ export function Preloader() {
     if (sessionStorage.getItem("lorvi-seen") || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setPhase("gone"); done(); return;
     }
-    sessionStorage.setItem("lorvi-seen", "1");
-    const a = setTimeout(() => { setPhase("out"); done(); }, 950);
-    const b = setTimeout(() => setPhase("gone"), 1650);
+    const a = setTimeout(() => { setPhase("out"); done(); sessionStorage.setItem("lorvi-seen", "1"); }, 2400);
+    const b = setTimeout(() => setPhase("gone"), 3450);
     return () => { clearTimeout(a); clearTimeout(b); };
   }, []);
   if (phase === "gone") return null;
+  const out = phase === "out";
   return (
-    <div aria-hidden className={`lorvi-wash fixed inset-0 z-[60] grid place-items-center ${phase === "out" ? "loader-out" : ""}`}>
-      <Mesh />
-      <div className="flex flex-col items-center leading-none animate-[fadein_600ms_var(--ease-out)_both]">
-        <span className="text-display font-semibold tracking-[0.04em]">LORVI</span>
-        <span className="mt-3 text-small font-semibold tracking-[0.5em]">BANGLADESH</span>
+    <div aria-hidden className={`fixed inset-0 z-[60] grid place-items-center bg-[#f7f6fc] ${out ? "pl-curtain" : ""}`}>
+      <div className={`flex flex-col items-center ${out ? "pl-lift" : ""}`}>
+        <div className="pl-logo size-40 overflow-hidden rounded-[2.25rem] shadow-iris sm:size-48">
+          <Image src="/brand/lorvi-logo.webp" alt="" width={192} height={192} priority className="pl-zoom size-full object-cover" />
+        </div>
+        <div className="mt-8 h-0.5 w-28 overflow-hidden rounded-full bg-ink/10">
+          <div className="pl-bar h-full origin-left bg-ink" />
+        </div>
       </div>
-      <style>{`@keyframes fadein{from{opacity:0;filter:blur(12px);transform:scale(.96)}to{opacity:1;filter:blur(0);transform:none}}`}</style>
+      <style>{`
+        .pl-logo { animation: pl-reveal 1000ms cubic-bezier(.16,1,.3,1) both; }
+        .pl-zoom { animation: pl-zoom 2000ms cubic-bezier(.16,1,.3,1) both; }
+        .pl-bar  { animation: pl-bar 2100ms cubic-bezier(.65,0,.35,1) 200ms both; }
+        .pl-lift { animation: pl-lift 800ms cubic-bezier(.7,0,.84,0) both; }
+        .pl-curtain { animation: pl-curtain 1000ms cubic-bezier(.76,0,.24,1) both; }
+        @keyframes pl-reveal { from { clip-path: inset(100% 0 0 0 round 2.25rem); transform: translateY(16px); } to { clip-path: inset(0 round 2.25rem); transform: none; } }
+        @keyframes pl-zoom { from { transform: scale(1.25); } to { transform: scale(1); } }
+        @keyframes pl-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        @keyframes pl-lift { to { transform: translateY(-40px); opacity: 0; } }
+        @keyframes pl-curtain { to { transform: translateY(-100%); } }
+      `}</style>
     </div>
   );
 }
