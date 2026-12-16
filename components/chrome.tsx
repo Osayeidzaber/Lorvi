@@ -82,10 +82,11 @@ export function Header() {
   }, [path]);
   const links = [["/#drop", "Shop"], ["/#how", "How it works"], ["/#track", "Shipments"]];
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-3 pt-3">
-      <div className={`pointer-events-auto flex w-full items-center justify-between rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${tight ? "max-w-3xl bg-white/80 py-1.5 pl-2 pr-1.5 shadow-iris-sm ring-1 ring-ink/5" : "max-w-6xl bg-transparent py-3 pl-2 pr-2"}`}>
+    <header className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-200 md:border-0 md:px-3 md:pt-3 ${tight ? "border-ink/10 bg-white md:bg-transparent" : "border-transparent bg-transparent"}`}>
+      {/* phones: a plain solid bar. md+: the floating pill that tightens on scroll */}
+      <div className={`mx-auto flex h-14 w-full items-center justify-between px-4 md:h-auto md:rounded-full md:transition-[max-width,padding,background-color,box-shadow] md:duration-500 md:ease-[cubic-bezier(0.16,1,0.3,1)] ${tight ? "md:max-w-3xl md:bg-white md:py-1.5 md:pl-2 md:pr-1.5 md:shadow-iris-sm md:ring-1 md:ring-ink/5" : "md:max-w-6xl md:py-3 md:pl-2 md:pr-2"}`}>
         <Link href="/" aria-label="LORVI home" className="flex items-center gap-2.5 rounded-full pr-2">
-          <Image src="/brand/lorvi-logo.webp" alt="" width={36} height={36} className={`rounded-full ring-1 ring-ink/10 transition-all duration-500 ${tight ? "size-8" : "size-9"}`} />
+          <Image src="/brand/lorvi-logo.webp" alt="" width={36} height={36} className="size-8 rounded-full ring-1 ring-ink/10 md:size-9" />
           <Wordmark />
         </Link>
         <nav className="hidden items-center gap-1 text-small font-medium md:flex">
@@ -107,7 +108,7 @@ export function Footer() {
   return (
     <footer className="lorvi-wash mt-28">
       <Mesh />
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-10 pt-16 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-8 px-5 pb-10 pt-14 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr] md:gap-10 md:pt-16">
         <div>
           <p className="max-w-[12ch] text-title font-bold">Pre-order the next drop.</p>
           <a href="https://www.instagram.com/lorvi.bd/" className="press mt-6 inline-block whitespace-nowrap rounded-full bg-ink px-6 py-3 text-small font-medium text-white hover:bg-iris-deep">Follow @lorvi.bd</a>
@@ -125,9 +126,9 @@ export function Footer() {
           <p className="mt-3 text-ink/70">No bargain · No cancellation · No return · No refund. Worldwide shipping from Bangladesh.</p>
         </div>
       </div>
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-ink/10 px-5 py-6 text-small text-ink/55">
+      <div className="mx-auto flex max-w-6xl flex-col items-start gap-3 border-t border-ink/10 px-5 py-6 text-small text-ink/55 sm:flex-row sm:items-center sm:justify-between">
         <Wordmark />
-        <span>© 2026 LORVI Bangladesh · Demo storefront</span>
+        <span>© 2026 LORVI Bangladesh</span>
       </div>
     </footer>
   );

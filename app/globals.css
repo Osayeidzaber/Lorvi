@@ -80,3 +80,8 @@ body { font-size: var(--text-body); }
 .skeleton { background: linear-gradient(100deg, #efeefa 30%, #f9f8ff 50%, #efeefa 70%) 0 0 / 300% 100%; animation: sheen 1.4s ease-in-out infinite; }
 @keyframes sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* phones: no grey tap flash, no accidental text selection on controls and cards */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, label, summary, [role="tab"] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+img { -webkit-user-drag: none; }
