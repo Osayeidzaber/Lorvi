@@ -1,26 +1,77 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #0d0f1f;
+  --color-mist: #f3f2fb;
+  --color-haze: #e9e8ff;
+  --color-iris: #5b5ef0;
+  --color-iris-deep: #2f2fa8;
+  --color-blush: #f6c8f1;
+  /* the story-highlight covers */
+  --color-hot: #ee3a7a;
+  --color-lime: #d7ff1f;
+  --color-violet: #5a2db8;
+
+  --font-sans: var(--f-sans), system-ui, sans-serif;
+  --font-serif: var(--f-serif), Georgia, serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* the whole site uses four sizes, no more */
+  --text-display: clamp(2.75rem, 7vw, 6.5rem);
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.03em;
+  --text-title: clamp(1.75rem, 3.2vw, 2.75rem);
+  --text-title--line-height: 1.05;
+  --text-title--letter-spacing: -0.02em;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.55;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.4;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html { overflow-x: clip; scrollbar-color: #bdbcf5 transparent; }
+body { font-size: var(--text-body); }
+::selection { background: #d9d4ff; color: #0d0f1f; }
+:focus-visible { outline: 2px solid var(--color-iris); outline-offset: 3px; border-radius: 6px; }
+
+/* ── The one gradient: LORVI's logo. Pink haze top-left, pearl centre,
+   indigo ribbon bottom-right, film grain. Every surface that carries
+   brand colour uses exactly this, so all pages match. ─────────────── */
+.lorvi-wash { position: relative; isolation: isolate; background: #f7f6fc; overflow: hidden; }
+/* static: no filter, no animation, so it costs nothing to scroll past */
+.mesh { position: absolute; inset: 0; z-index: -1; pointer-events: none; background:
+  radial-gradient(42% 58% at 18% 6%, hsl(305 85% 87% / .95) 0%, hsl(305 85% 87% / .72) 22%, hsl(305 85% 87% / .42) 46%, hsl(305 85% 87% / .16) 70%, hsl(305 85% 87% / 0) 100%),
+  radial-gradient(30% 62% at 84% 100%, hsl(243 85% 68% / .9) 0%, hsl(243 85% 70% / .68) 24%, hsl(243 85% 74% / .4) 48%, hsl(243 85% 78% / .15) 72%, hsl(243 85% 80% / 0) 100%),
+  radial-gradient(38% 44% at 66% 34%, hsl(262 80% 88% / .8) 0%, hsl(262 80% 88% / .4) 45%, hsl(262 80% 88% / 0) 100%),
+  #f7f6fc; }
+.mesh::after { content: ""; position: absolute; inset: 0; opacity: .22; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.mesh i { display: none; }
+/* same gradient as a page-top band that dissolves into white */
+.page-wash { position: absolute; inset: 0 0 auto 0; height: 34rem; z-index: -1; overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / .85) 35%, rgb(0 0 0 / .45) 62%, rgb(0 0 0 / .12) 85%, transparent 100%); }
+
+.shadow-iris { box-shadow: 0 30px 70px -28px hsl(240 60% 40% / 0.45), 0 8px 20px -10px hsl(240 60% 40% / 0.22); }
+.shadow-iris-sm { box-shadow: 0 12px 30px -14px hsl(240 60% 35% / 0.38); }
+
+/* hero photo feathers into the gradient on its left edge */
+.feather-l { mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / .35) 6%, rgb(0 0 0 / .8) 14%, #000 22%); }
+@media (max-width: 767px) { .feather-l { mask-image: linear-gradient(to top, transparent 0%, rgb(0 0 0 / .5) 8%, #000 20%); } }
+
+/* preloader exits with a wipe, not a fade */
+@keyframes wipe-out { to { clip-path: inset(0 0 100% 0); } }
+.loader-out { animation: wipe-out 700ms var(--ease-out) forwards; }
+
+/* button press: shrink a little, spring back */
+.press { transition: transform 160ms var(--ease-out), background-color 150ms, box-shadow 150ms; }
+.press:active { transform: scale(0.96); }
+
+@keyframes pulse { 0% { transform: scale(1); } 35% { transform: scale(1.16); } 100% { transform: scale(1); } }
+.bag-pulse { animation: pulse 420ms var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation: none !important; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+/* SplitText masks each line; give descenders room so "g" isn't clipped */
+.split-parent > div, .split-parent .split-line { padding-bottom: 0.08em; }
