@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Img } from "@/components/img";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { bySlug, products, taka, ADVANCE } from "@/lib/products";
@@ -31,7 +31,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <div className="mt-6 grid gap-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-14">
           <div className="md:sticky md:top-24 md:self-start">
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-mist shadow-iris">
-              <Image src={p.image} alt={p.name} fill priority sizes="(min-width:768px) 55vw, 100vw" className="object-cover" />
+              <Img src={p.image} alt={p.name} fill priority sizes="(min-width:768px) 55vw, 100vw" className="object-cover" />
               <div className="absolute left-4 top-4"><StatusPill p={p} /></div>
             </div>
           </div>
@@ -66,9 +66,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               {[
                 [closed ? "Closed" : "Order by", closed ? fmt(p.closes) : fmt(p.closes)],
                 ["Ships", closed ? "On the way" : p.eta.replace("Ships in ", "")],
-                ["Delivery", "Cash on arrival"],
+                ["Delivery", "Pay the rest"],
               ].map(([k, v], i) => (
-                <li key={k} className="min-w-0 rounded-2xl bg-mist px-3 py-3">
+                <li key={k} className="min-w-0 break-words rounded-2xl bg-mist px-3 py-3">
                   <p className="text-ink/55">{i + 1}. {k}</p>
                   <p className="mt-0.5 font-semibold">{v}</p>
                 </li>
@@ -97,7 +97,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
         <section className="pt-28">
           <h2 className="text-title font-bold">You might also like</h2>
-          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-3">{more.map((x) => <ProductCard key={x.slug} p={x} />)}</div>
+          <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3">{more.map((x) => <ProductCard key={x.slug} p={x} />)}</div>
         </section>
       </div>
     </div>

@@ -75,3 +75,8 @@ body { font-size: var(--text-body); }
 
 /* SplitText masks each line; give descenders room so "g" isn't clipped */
 .split-parent > div, .split-parent .split-line { padding-bottom: 0.08em; }
+
+/* skeleton: a soft sheen across a mist block while content loads */
+.skeleton { background: linear-gradient(100deg, #efeefa 30%, #f9f8ff 50%, #efeefa 70%) 0 0 / 300% 100%; animation: sheen 1.4s ease-in-out infinite; }
+@keyframes sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }

@@ -15,44 +15,51 @@ export function Wordmark({ className = "" }: { className?: string }) {
   );
 }
 
-/* ── Preloader: the logo on its own gradient, then wipes up. Once per visit. ── */
+/* ── Preloader: logo reveal, progress line, curtain lift. ── */
+const CURTAIN_AT = 3300;
 export const READY = "lorvi:ready";
 declare global { interface Window { __lorviReady?: boolean } }
 
 export function Preloader() {
-  const [phase, setPhase] = useState<"in" | "out" | "gone">("in");
+  // The whole sequence is CSS that starts at first paint (server-rendered), so it
+  // runs the same every load no matter when React hydrates. JS only reads where
+  // the curtain animation is, to tell the page when to show, and removes the node.
+  const ref = useRef<HTMLDivElement>(null);
+  const [gone, setGone] = useState(false);
   useEffect(() => {
     const done = () => { window.__lorviReady = true; window.dispatchEvent(new Event(READY)); };
-    if (sessionStorage.getItem("lorvi-seen") || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setPhase("gone"); done(); return;
-    }
-    const a = setTimeout(() => { setPhase("out"); done(); sessionStorage.setItem("lorvi-seen", "1"); }, 2400);
-    const b = setTimeout(() => setPhase("gone"), 3450);
-    return () => { clearTimeout(a); clearTimeout(b); };
+    const el = ref.current;
+    const curtain = el?.getAnimations?.().find((a) => (a as CSSAnimation).animationName === "pl-curtain");
+    if (!el || !curtain || matchMedia("(prefers-reduced-motion: reduce)").matches) { done(); setGone(true); return; }
+    const elapsed = Number(curtain.currentTime ?? 0); // ms since the loader painted
+    const t = setTimeout(done, Math.max(0, CURTAIN_AT - elapsed));
+    curtain.finished.then(() => setGone(true)).catch(() => setGone(true));
+    return () => clearTimeout(t);
   }, []);
-  if (phase === "gone") return null;
-  const out = phase === "out";
+  if (gone) return null;
   return (
-    <div aria-hidden className={`fixed inset-0 z-[60] grid place-items-center bg-[#f7f6fc] ${out ? "pl-curtain" : ""}`}>
-      <div className={`flex flex-col items-center ${out ? "pl-lift" : ""}`}>
+    <div ref={ref} aria-hidden className="pl-curtain fixed inset-0 z-[60] grid place-items-center bg-[#f7f6fc]">
+      <div className="pl-lift flex flex-col items-center">
         <div className="pl-logo size-40 overflow-hidden rounded-[2.25rem] shadow-iris sm:size-48">
-          <Image src="/brand/lorvi-logo.webp" alt="" width={192} height={192} priority className="pl-zoom size-full object-cover" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- must be in the first HTML, not lazy */}
+          <img src="/brand/lorvi-logo.webp" alt="" width={192} height={192} fetchPriority="high" className="pl-zoom size-full object-cover" />
         </div>
-        <div className="mt-8 h-0.5 w-28 overflow-hidden rounded-full bg-ink/10">
+        <div className="mt-8 h-0.5 w-32 overflow-hidden rounded-full bg-ink/10">
           <div className="pl-bar h-full origin-left bg-ink" />
         </div>
       </div>
       <style>{`
-        .pl-logo { animation: pl-reveal 1000ms cubic-bezier(.16,1,.3,1) both; }
-        .pl-zoom { animation: pl-zoom 2000ms cubic-bezier(.16,1,.3,1) both; }
-        .pl-bar  { animation: pl-bar 2100ms cubic-bezier(.65,0,.35,1) 200ms both; }
-        .pl-lift { animation: pl-lift 800ms cubic-bezier(.7,0,.84,0) both; }
-        .pl-curtain { animation: pl-curtain 1000ms cubic-bezier(.76,0,.24,1) both; }
-        @keyframes pl-reveal { from { clip-path: inset(100% 0 0 0 round 2.25rem); transform: translateY(16px); } to { clip-path: inset(0 round 2.25rem); transform: none; } }
+        .pl-logo    { animation: pl-reveal 1200ms cubic-bezier(.16,1,.3,1) 150ms both; }
+        .pl-zoom    { animation: pl-zoom 2600ms cubic-bezier(.16,1,.3,1) 150ms both; }
+        .pl-bar     { animation: pl-bar 2600ms cubic-bezier(.65,0,.35,1) 400ms both; }
+        .pl-lift    { animation: pl-lift 700ms cubic-bezier(.7,0,.84,0) 3100ms both; }
+        .pl-curtain { animation: pl-curtain 1100ms cubic-bezier(.76,0,.24,1) ${CURTAIN_AT}ms both; }
+        @keyframes pl-reveal { from { clip-path: inset(100% 0 0 0 round 2.25rem); transform: translateY(20px); } to { clip-path: inset(0 round 2.25rem); transform: none; } }
         @keyframes pl-zoom { from { transform: scale(1.25); } to { transform: scale(1); } }
         @keyframes pl-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-        @keyframes pl-lift { to { transform: translateY(-40px); opacity: 0; } }
-        @keyframes pl-curtain { to { transform: translateY(-100%); } }
+        @keyframes pl-lift { to { transform: translateY(-48px); opacity: 0; } }
+        @keyframes pl-curtain { from { transform: none; } to { transform: translateY(-100%); visibility: hidden; } }
+        @media (prefers-reduced-motion: reduce) { .pl-curtain { display: none; } }
       `}</style>
     </div>
   );
@@ -68,10 +75,11 @@ export function Header() {
   const [tight, setTight] = useState(false);
   useEffect(() => { if (count > prev.current) setPulse((k) => k + 1); prev.current = count; }, [count]);
   useEffect(() => {
-    const on = () => setTight(scrollY > 24);
+    // only the home hero gets the see-through header; everywhere else it stays solid
+    const on = () => setTight(scrollY > 24 || location.pathname !== "/");
     on(); addEventListener("scroll", on, { passive: true });
     return () => removeEventListener("scroll", on);
-  }, []);
+  }, [path]);
   const links = [["/#drop", "Shop"], ["/#how", "How it works"], ["/#track", "Shipments"]];
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-3 pt-3">

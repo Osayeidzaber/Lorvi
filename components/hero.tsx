@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import { Img } from "./img";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { bySlug, taka, ADVANCE } from "@/lib/products";
@@ -52,7 +52,7 @@ export function Hero() {
                 whileTap={{ scale: seat.scale - 0.03 }}
                 style={{ zIndex: seat.z }}
                 className="absolute inset-0 overflow-hidden rounded-[1.75rem] bg-mist shadow-iris ring-1 ring-white/70">
-                <Image src={s.image} alt="" fill priority sizes="340px" className="object-cover" />
+                <Img src={s.image} alt="" fill priority sizes="340px" className="object-cover" />
                 <span className="absolute inset-0 bg-white transition-opacity duration-500" style={{ opacity: seat.dim }} aria-hidden />
               </motion.button>
             );

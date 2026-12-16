@@ -25,12 +25,12 @@ export function Shop() {
         </div>
       </div>
       {/* cards glide to their new spots instead of popping */}
-      <motion.div layout className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-3">
+      <motion.div layout className="mt-8 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3">
         <AnimatePresence mode="popLayout" initial={false}>
           {list.map((p, k) => (
             <motion.div key={p.slug} layout transition={spring}
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1, transition: { ...spring, delay: k * 0.03 } }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.18 } }}>
               <ProductCard p={p} />
             </motion.div>

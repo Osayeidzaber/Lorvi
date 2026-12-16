@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import { Img } from "@/components/img";
 import Link from "next/link";
 import { AnimatePresence, motion, useSpring, useTransform } from "motion/react";
 import { Mesh } from "@/components/mesh";
@@ -70,10 +70,22 @@ export default function CartPage() {
                 <Steps at={0} />
               </div>
 
-              {ready && items.length === 0 ? (
+              {!ready ? (
+                <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-14" aria-busy="true" aria-label="Loading your bag">
+                  <div className="space-y-3">
+                    {[0, 1].map((k) => (
+                      <div key={k} className="flex gap-4 rounded-3xl bg-white/85 p-3 ring-1 ring-ink/8">
+                        <span className="skeleton aspect-[4/5] w-24 shrink-0 rounded-2xl sm:w-28" />
+                        <div className="flex-1 space-y-3 py-2"><span className="skeleton block h-4 w-3/4 rounded-full" /><span className="skeleton block h-3 w-1/2 rounded-full" /><span className="skeleton mt-6 block h-8 w-28 rounded-full" /></div>
+                      </div>
+                    ))}
+                  </div>
+                  <span className="skeleton block h-96 rounded-[2rem]" />
+                </div>
+              ) : items.length === 0 ? (
                 <div className="mt-10">
                   <p className="text-body text-ink/70">Nothing reserved yet. These are still open:</p>
-                  <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-3">
+                  <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3">
                     {products.filter((p) => p.status !== "closed").slice(0, 3).map((p) => <ProductCard key={p.slug} p={p} />)}
                   </div>
                 </div>
@@ -88,7 +100,7 @@ export default function CartPage() {
                             exit={{ opacity: 0, x: -40, filter: "blur(6px)", transition: { duration: 0.22 } }}
                             className="flex gap-4 rounded-3xl bg-white/85 p-3 ring-1 ring-ink/8">
                             <Link href={`/product/${x.slug}`} className="relative aspect-[4/5] w-24 shrink-0 overflow-hidden rounded-2xl bg-mist sm:w-28">
-                              <Image src={x.p.image} alt={x.p.name} fill sizes="112px" className="object-cover" />
+                              <Img src={x.p.image} alt={x.p.name} fill sizes="112px" className="object-cover" />
                             </Link>
                             <div className="flex min-w-0 flex-1 flex-col justify-between py-1 pr-1">
                               <div className="flex items-start justify-between gap-3">
